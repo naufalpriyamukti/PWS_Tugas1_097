@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Mahasiswa</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f9;
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    h1, h2 {
+      text-align: center;
+      color: #333;
+    }
+
+    #student-form {
+      display: flex;
+      flex-direction: column;
+      max-width: 300px;
+      margin: 20px auto;
+      padding: 15px;
+      background-color: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    #student-form input {
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    #student-form button {
+      padding: 10px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    #student-form button:hover {
+      background-color: #45a049;
+    }
+
+    #user-list {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    #user-list li {
+      padding: 8px;
+      background-color: #e0f7fa;
+      margin: 5px 0;
+      border-radius: 4px;
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 15px;
+      background-color: #4CAF50;
+      color: white;
+      border-radius: 5px;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .notification.error {
+      background-color: #f44336;
+    }
+
+    .notification.show {
+      display: block;
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Daftar Mahasiswa</h1>
+  <form id="student-form">
+    <input type="text" id="id" placeholder="ID" required><br>
+    <input type="text" id="nama" placeholder="Nama" required><br>
+    <input type="text" id="nim" placeholder="NIM" required><br>
+    <input type="text" id="alamat" placeholder="Alamat" required><br>
+    <button type="submit">Submit</button>
+  </form>
+
+  <h2>Daftar Mahasiswa</h2>
+  <ul id="user-list"></ul>
+
+  <!-- Notification Area -->
+  <div id="notification" class="notification"></div>
+
+  <script>
+    document.getElementById('student-form').addEventListener('submit', function(event) {
+      event.preventDefault();
+
+      const id = document.getElementById('id').value;
+      const nama = document.getElementById('nama').value;
+      const nim = document.getElementById('nim').value;
+      const alamat = document.getElementById('alamat').value;
+
+      fetch('/add-user', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ id, nama, nim, alamat })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.message === 'User added successfully') {
+          showNotification('Mahasiswa berhasil ditambahkan', 'success');
+        } else {
+          showNotification('Terjadi kesalahan, gagal menambahkan mahasiswa', 'error');
+        }
+      })
+      .catch(err => {
+        showNotification('Terjadi kesalahan saat mengirim data', 'error');
+        console.error(err);
+      });
+    });
+
+    fetch('/users')
+      .then(response => response.json())
+      .then(data => {
+        const list = document.getElementById('user-list');
+        data.forEach(user => {
+          const li = document.createElement('li');
+          li.textContent = `${user.nama} (${user.nim})`;
+          list.appendChild(li);
+        });
+      });
+
+    function showNotification(message, type) {
+      const notification = document.getElementById('notification');
+      notification.textContent = message;
+      notification.classList.add('show');
+      if (type === 'error') {
+        notification.classList.add('error');
+      } else {
+        notification.classList.remove('error');
+      }
+
+      setTimeout(() => {
+        notification.classList.remove('show');
+      }, 3000); // Hide the notification after 3 seconds
+    }
+  </script>
+</body>
+</html>
